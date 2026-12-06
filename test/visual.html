@@ -1,0 +1,37 @@
+﻿<!DOCTYPE html>
+<!-- Visual smoke test: loads the game in a frame and auto-plays for ?t= ms.
+     Example (headless Edge): msedge --headless --screenshot=out.png --window-size=1280,800
+       --virtual-time-budget=20000 "http://localhost:5178/test/visual.html?t=9000" -->
+<html><head><style>html,body{margin:0;height:100%}iframe{display:block;border:0;width:100%;height:100%}</style></head>
+<body><iframe id="f" src="../index.html"></iframe><pre id="errs" style="position:fixed;bottom:0;left:0;color:red;background:#fff;margin:0"></pre>
+<script>
+const q = new URLSearchParams(location.search);
+const stopAt = +(q.get('t') || 8000);
+const f = document.getElementById('f');
+f.onload = () => {
+  const w = f.contentWindow, d = f.contentDocument;
+  w.localStorage.clear();
+  w.localStorage.setItem('rentz.settings.v1', JSON.stringify({ speed: 'fast', players: +(q.get('n') || 4), blindAllowed: q.get('blind') === '1' }));
+  w.location.reload();
+  f.onload = () => {
+    const d = f.contentDocument;
+    window.errs = [];
+    f.contentWindow.addEventListener('error', (e) => { window.errs.push(e.message); document.getElementById('errs').textContent = window.errs.join(' | '); });
+    d.querySelector('#setup button[type=submit]').click();
+    const t0 = Date.now();
+    const iv = setInterval(() => {
+      if (Date.now() - t0 > stopAt) { clearInterval(iv); return; }
+      const pop = d.querySelector('.pop');
+      if (q.get('freeze') && pop && pop.getAnimations().length) {
+        // freeze the first points pop-up halfway through its flight so it can be screenshotted
+        const a = pop.getAnimations()[0]; a.pause(); a.currentTime = +q.get('freeze');
+        clearInterval(iv); return;
+      }
+      if (q.get('stopAtPeek') && d.querySelector('.peek-row')) { clearInterval(iv); return; }
+      const c = d.querySelector('#hand .card.playable'); if (c) return c.click();
+      const tile = d.querySelector('.game-tile:not([disabled])'); if (tile) return tile.click();
+      const n = d.querySelector('[data-act=next], [data-act=again]'); if (n) n.click();
+    }, 300);
+  };
+};
+</script></body></html>

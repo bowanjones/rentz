@@ -1,0 +1,11 @@
+{
+  "name": "Renț · Rentz",
+  "short_name": "Rentz",
+  "description": "The Romanian card game of eight contracts.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#082a1b",
+  "theme_color": "#0d3b26",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
